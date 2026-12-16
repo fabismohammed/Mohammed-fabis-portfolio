@@ -1,109 +1,292 @@
 
-// =================================
-// MOBILE NAVIGATION
-// =================================
+// Mohammed Fabis M. — DevOps Portfolio
 
-const menuToggle = document.getElementById("menuToggle");
-const navLinks = document.getElementById("navLinks");
+document.addEventListener("DOMContentLoaded", () => {
 
-menuToggle.addEventListener("click", () => {
-    const isOpen = navLinks.classList.toggle("active");
+  const menuToggle = document.getElementById("menuToggle");
+  const navLinks = document.getElementById("navLinks");
+  const typingText = document.getElementById("typingText");
+  const year = document.getElementById("year");
+  const backToTop = document.getElementById("backToTop");
 
-    menuToggle.setAttribute("aria-expanded", isOpen);
-    menuToggle.textContent = isOpen ? "✕" : "☰";
-});
+  // Dynamic copyright year
 
-// Close menu after clicking a navigation link
+  if (year) {
+    year.textContent = new Date().getFullYear();
+  }
 
-document.querySelectorAll(".nav-links a").forEach(link => {
-    link.addEventListener("click", () => {
-        navLinks.classList.remove("active");
-        menuToggle.textContent = "☰";
+
+  // MOBILE NAVIGATION
+
+  if (menuToggle && navLinks) {
+
+    menuToggle.addEventListener("click", () => {
+
+      const isOpen = navLinks.classList.toggle("open");
+
+      menuToggle.setAttribute(
+        "aria-expanded",
+        String(isOpen)
+      );
+
+      menuToggle.setAttribute(
+        "aria-label",
+        isOpen ? "Close navigation menu" : "Open navigation menu"
+      );
+
+    });
+
+    // Close menu after clicking a navigation link
+
+    navLinks.querySelectorAll("a").forEach((link) => {
+
+      link.addEventListener("click", () => {
+
+        navLinks.classList.remove("open");
+
         menuToggle.setAttribute("aria-expanded", "false");
+
+        menuToggle.setAttribute(
+          "aria-label",
+          "Open navigation menu"
+        );
+
+      });
+
     });
-});
+
+  }
 
 
-// =================================
-// TYPING ANIMATION
-// =================================
+  // TYPING ANIMATION
 
-const roles = [
-    "DevOps Engineer",
-    "Cloud Engineer",
-    "Linux Enthusiast",
-    "Automation Learner"
-];
+  if (
+    typingText &&
+    !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  ) {
 
-const typingText = document.getElementById("typingText");
+    const roles = [
+      "DevOps Engineer",
+      "Cloud Engineer",
+      "Automation Enthusiast"
+    ];
 
-let roleIndex = 0;
-let characterIndex = 0;
-let deleting = false;
+    let roleIndex = 0;
+    let charIndex = roles[0].length;
+    let deleting = true;
 
-function typeEffect() {
-    const currentRole = roles[roleIndex];
+    const typeRole = () => {
 
-    if (deleting) {
-        characterIndex--;
-    } else {
-        characterIndex++;
-    }
+      const current = roles[roleIndex];
 
-    typingText.textContent = currentRole.substring(0, characterIndex);
+      if (deleting) {
 
-    let speed = deleting ? 45 : 85;
+        charIndex--;
 
-    if (!deleting && characterIndex === currentRole.length) {
-        deleting = true;
-        speed = 1500;
-    }
+        typingText.textContent =
+          current.slice(0, Math.max(0, charIndex));
 
-    if (deleting && characterIndex === 0) {
-        deleting = false;
-        roleIndex = (roleIndex + 1) % roles.length;
-        speed = 400;
-    }
+        if (charIndex <= 0) {
 
-    setTimeout(typeEffect, speed);
-}
+          deleting = false;
 
-typeEffect();
+          roleIndex = (roleIndex + 1) % roles.length;
 
+          window.setTimeout(typeRole, 350);
 
-// =================================
-// SCROLL REVEAL ANIMATION
-// =================================
+          return;
 
-const revealElements = document.querySelectorAll(
-    ".section-heading, .about-text, .about-info, .skill-card, .project-card, .pipeline-step, .timeline-item, .contact-box"
-);
-
-revealElements.forEach(element => {
-    element.classList.add("reveal");
-});
-
-const observer = new IntersectionObserver((entries) => {
-
-    entries.forEach(entry => {
-        if (entry.isIntersecting) {
-            entry.target.classList.add("active");
-            observer.unobserve(entry.target);
         }
+
+      } else {
+
+        charIndex++;
+
+        typingText.textContent =
+          roles[roleIndex].slice(0, charIndex);
+
+        if (charIndex >= roles[roleIndex].length) {
+
+          deleting = true;
+
+          window.setTimeout(typeRole, 1700);
+
+          return;
+
+        }
+
+      }
+
+      window.setTimeout(
+        typeRole,
+        deleting ? 45 : 75
+      );
+
+    };
+
+    window.setTimeout(typeRole, 1800);
+
+  }
+
+
+  // SCROLL REVEAL ANIMATIONS
+
+  const revealTargets = document.querySelectorAll(
+
+    ".section-heading, " +
+    ".about-copy, " +
+    ".fact-card, " +
+    ".skill-card, " +
+    ".project-card, " +
+    ".pipeline-step, " +
+    ".monitoring-note, " +
+    ".education-card, " +
+    ".learning-callout, " +
+    ".contact-panel"
+
+  );
+
+  revealTargets.forEach((element) => {
+
+    element.classList.add("reveal");
+
+  });
+
+
+  if (
+    "IntersectionObserver" in window &&
+    !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  ) {
+
+    const observer = new IntersectionObserver(
+
+      (entries, currentObserver) => {
+
+        entries.forEach((entry) => {
+
+          if (entry.isIntersecting) {
+
+            entry.target.classList.add("is-visible");
+
+            currentObserver.unobserve(entry.target);
+
+          }
+
+        });
+
+      },
+
+      {
+        threshold: 0.12
+      }
+
+    );
+
+    revealTargets.forEach((element) => {
+
+      observer.observe(element);
+
     });
 
-}, {
-    threshold: 0.12
+  } else {
+
+    revealTargets.forEach((element) => {
+
+      element.classList.add("is-visible");
+
+    });
+
+  }
+
+
+  // ACTIVE NAVIGATION HIGHLIGHT
+
+  const sections = document.querySelectorAll("main section[id]");
+
+  const navAnchors = navLinks
+    ? navLinks.querySelectorAll('a[href^="#"]')
+    : [];
+
+  if ("IntersectionObserver" in window && navAnchors.length) {
+
+    const sectionObserver = new IntersectionObserver(
+
+      (entries) => {
+
+        entries.forEach((entry) => {
+
+          if (entry.isIntersecting) {
+
+            navAnchors.forEach((anchor) => {
+
+              anchor.classList.toggle(
+
+                "active",
+
+                anchor.getAttribute("href") ===
+                `#${entry.target.id}`
+
+              );
+
+            });
+
+          }
+
+        });
+
+      },
+
+      {
+        rootMargin: "-35% 0px -55% 0px"
+      }
+
+    );
+
+    sections.forEach((section) => {
+
+      sectionObserver.observe(section);
+
+    });
+
+  }
+
+
+  // BACK TO TOP BUTTON
+
+  const updateBackToTop = () => {
+
+    if (backToTop) {
+
+      backToTop.classList.toggle(
+        "visible",
+        window.scrollY > 500
+      );
+
+    }
+
+  };
+
+  window.addEventListener(
+    "scroll",
+    updateBackToTop,
+    { passive: true }
+  );
+
+  updateBackToTop();
+
+
+  if (backToTop) {
+
+    backToTop.addEventListener("click", () => {
+
+      window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+      });
+
+    });
+
+  }
+
 });
 
-revealElements.forEach(element => {
-    observer.observe(element);
-});
-
-
-// =================================
-// AUTOMATIC COPYRIGHT YEAR
-// =================================
-
-document.getElementById("year").textContent =
-    new Date().getFullYear();
